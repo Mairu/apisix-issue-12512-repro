@@ -1,0 +1,18 @@
+services:
+  gateway-server:
+    image: apache/apisix:${APISIX_IMAGE_TAG:-3.13.0-debian}
+    volumes:
+      - ./apisix.yaml:/usr/local/apisix/conf/apisix.yaml
+      - ./config.yaml:/usr/local/apisix/conf/config.yaml
+    ports:
+      - "9080:9080"
+    environment:
+      APISIX_STAND_ALONE: true
+      UPSTREAM_SCHEME: "http"
+      UPSTREAM_ADDRESS: "echo-server:80"
+
+  echo-server:
+    image: kennethreitz/httpbin
+    ports:
+      - "8363:80"
+

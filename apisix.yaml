@@ -1,0 +1,32 @@
+---
+upstreams:
+  - id: "1"
+    name: "upstream"
+    type: "roundrobin"
+    pass_host: "pass"
+    scheme: "${{UPSTREAM_SCHEME:=https}}"
+#    scheme: "http"
+    nodes:
+      "${{UPSTREAM_ADDRESS}}": 1
+#      "echo-server:80": 1
+    hash_on: "vars"
+    desc: "upstream exmaple"
+
+plugin_configs:
+  - id: "1"
+    plugins:
+      proxy-rewrite:
+        regex_uri: ["/v1/my-service/", "/anything/"]
+        host: "${{UPSTREAM_ADDRESS}}"
+#        host: "echo-server:80"
+        headers:
+          authorization: $http_authorization
+
+routes:
+  - id: "1"
+    upstream_id: "1"
+    uri: "/v1/my-service/*"
+    plugin_config_id: "1"
+    desc: "upstream v1 routes"
+
+#END
